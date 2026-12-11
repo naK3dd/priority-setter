@@ -31,7 +31,7 @@ flowchart TD
    - Translates Win32 error codes (`ERROR_ACCESS_DENIED`, `ERROR_FILE_NOT_FOUND`, etc.) into strongly typed `CoreError` variants.
 
 3. **`priority-ui` is a pure GPUI component & token library.**
-   - Holds `Theme` (implementing `gpui::Global`), `ThemeMode` (`Dark` / `Light`), `TextInput` (stateful GPUI entity), and stateless UI builders (`button`, `badge`, `priority_badge`, `card`, `toast_banner`).
+   - Holds `Theme` (implementing `gpui::Global`), `CatppuccinFlavor` (`Latte`, `Frappe`, `Macchiato`, `Mocha`), `TextInput` (stateful GPUI entity), `color_palette_wheel_icon`, and stateless UI builders (`button`, `badge`, `priority_badge`, `card`, `toast_banner`).
    - Depends only on `gpui` and `priority-core` (for `CpuPriorityClass` semantic color mapping).
 
 4. **`priority-app` is the thin composition root.**

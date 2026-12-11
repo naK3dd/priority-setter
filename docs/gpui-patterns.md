@@ -2,12 +2,13 @@
 
 This guide documents the GPUI architecture patterns used across `priority-ui` and `priority-app`, including critical Windows-specific subtleties discovered during development.
 
-## 1. Global Theme Reactivity
+## 1. Global Theme Reactivity & Popover Picker
 
-`Theme` implements `gpui::Global` and is installed once in `main.rs` via `cx.set_global(Theme::for_mode(ThemeMode::Dark))`.
+`Theme` implements `gpui::Global` and is installed once in `main.rs` via `cx.set_global(Theme::for_flavor(CatppuccinFlavor::Mocha))`.
 
 - Any `Render` view or child entity reads tokens via `cx.global::<Theme>().clone()`.
-- Toggling Dark/Light mode calls `cx.set_global(Theme::for_mode(next_mode))` followed by `cx.notify()`, re-rendering the entire tree with updated Windows 11 Mica-inspired tokens and semantic priority colors.
+- All four official Catppuccin flavors (**Latte**, **Frappé**, **Macchiato**, **Mocha**) are selectable from the titlebar color palette wheel popover (or cycled via `Ctrl+T`), calling `cx.set_global(Theme::for_flavor(flavor))` followed by `cx.notify()` to re-render the entire tree instantaneously.
+- The theme picker renders as a top-level `absolute().inset_0()` backdrop layer inside the `.relative()` root container, dismissing cleanly on outside clicks while stopping mouse-down propagation inside the menu card.
 
 ## 2. Custom `TextInput` Entity Pattern
 

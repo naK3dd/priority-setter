@@ -10,7 +10,7 @@ use gpui::{
     App, AppContext, Application, Bounds, TitlebarOptions, WindowBackgroundAppearance,
     WindowBounds, WindowOptions, px, size,
 };
-use priority_ui::{Theme, ThemeMode};
+use priority_ui::{CatppuccinFlavor, Theme};
 use priority_win32::{
     WindowsFilePicker, WindowsPrivilegeController, WindowsProcessInspector, WindowsRegistryStore,
 };
@@ -48,7 +48,7 @@ fn main() {
     }
 
     Application::new().run(move |cx: &mut App| {
-        cx.set_global(Theme::for_mode(ThemeMode::Dark));
+        cx.set_global(Theme::for_flavor(CatppuccinFlavor::Mocha));
         actions::register_keybindings(cx);
 
         let window_bounds = Bounds::centered(None, size(px(590.0), px(500.0)), cx);

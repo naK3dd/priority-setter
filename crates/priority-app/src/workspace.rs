@@ -7,11 +7,14 @@ use priority_core::{
     CpuPriorityClass, ExecutableName, PriorityRule, PrivilegeStatus, RunningProcess,
 };
 use priority_ui::components::{badge, button, card, priority_badge, toast_banner};
-use priority_ui::{ButtonVariant, TextInput, TextInputEvent, Theme, ToastMessage};
+use priority_ui::{
+    ButtonVariant, CatppuccinFlavor, TextInput, TextInputEvent, Theme, ToastMessage,
+    color_palette_wheel_icon,
+};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AppContext, Context, Entity, FocusHandle, Focusable, FontWeight, Image, ImageFormat,
-    InteractiveElement, IntoElement, ParentElement, Render, SharedString,
+    InteractiveElement, IntoElement, MouseButton, ParentElement, Render, SharedString,
     StatefulInteractiveElement, Styled, Subscription, Task, Window, WindowControlArea, div, img,
     px,
 };
@@ -33,6 +36,7 @@ pub struct PrioritySetterWorkspace {
     app_icon: Arc<Image>,
     privilege_status: PrivilegeStatus,
     active_tab: ActiveTab,
+    theme_menu_open: bool,
 
     // Domain data
     rules: Vec<PriorityRule>,
@@ -105,6 +109,7 @@ impl PrioritySetterWorkspace {
             app_icon,
             privilege_status,
             active_tab: ActiveTab::Rules,
+            theme_menu_open: false,
             rules: Vec::new(),
             rule_lookup: HashMap::new(),
             processes: Vec::new(),
@@ -264,10 +269,19 @@ impl PrioritySetterWorkspace {
         }
     }
 
-    fn toggle_theme(&mut self, cx: &mut Context<Self>) {
-        let next_mode = cx.global::<Theme>().mode.toggled();
-        cx.set_global(Theme::for_mode(next_mode));
+    fn select_theme(&mut self, flavor: CatppuccinFlavor, cx: &mut Context<Self>) {
+        cx.set_global(Theme::for_flavor(flavor));
+        self.theme_menu_open = false;
         cx.notify();
+    }
+
+    fn cycle_theme(&mut self, cx: &mut Context<Self>) {
+        let next = cx.global::<Theme>().flavor.next();
+        cx.set_global(Theme::for_flavor(next));
+        self.show_toast(
+            ToastMessage::info(format!("Theme: Catppuccin {}", next.label())),
+            cx,
+        );
     }
 
     fn browse_executable(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -327,7 +341,7 @@ impl PrioritySetterWorkspace {
     }
 
     fn on_toggle_theme(&mut self, _: &ToggleTheme, _window: &mut Window, cx: &mut Context<Self>) {
-        self.toggle_theme(cx);
+        self.cycle_theme(cx);
     }
 
     fn on_focus_input(&mut self, _: &FocusInput, window: &mut Window, cx: &mut Context<Self>) {
@@ -435,14 +449,34 @@ impl PrioritySetterWorkspace {
                     .items_center()
                     .gap_1()
                     .pr_3()
-                    .child(button(
-                        "btn-theme",
-                        theme.mode.label(),
-                        ButtonVariant::Ghost,
-                        false,
-                        theme,
-                        cx.listener(|this, _, _, cx| this.toggle_theme(cx)),
-                    ))
+                    .child(
+                        div()
+                            .id("btn-theme-wheel")
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .w(px(28.0))
+                            .h(px(28.0))
+                            .rounded(px(6.0))
+                            .bg(if self.theme_menu_open {
+                                theme.bg_elevated
+                            } else {
+                                gpui::transparent_black()
+                            })
+                            .border_1()
+                            .border_color(if self.theme_menu_open {
+                                theme.border_focus
+                            } else {
+                                gpui::transparent_black()
+                            })
+                            .cursor_pointer()
+                            .hover(|s| s.bg(theme.bg_surface_hover))
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.theme_menu_open = !this.theme_menu_open;
+                                cx.notify();
+                            }))
+                            .child(color_palette_wheel_icon(theme)),
+                    )
                     .child(button(
                         "btn-refresh",
                         "Sync",
@@ -1052,6 +1086,143 @@ impl PrioritySetterWorkspace {
             )
     }
 
+    fn render_theme_popover(&self, theme: &Theme, cx: &mut Context<Self>) -> impl IntoElement {
+        let active_flavor = theme.flavor;
+
+        div()
+            .id("theme-popover-backdrop")
+            .absolute()
+            .inset_0()
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|this, _, _, cx| {
+                    this.theme_menu_open = false;
+                    cx.notify();
+                }),
+            )
+            .child(
+                div()
+                    .id("theme-popover-card")
+                    .absolute()
+                    .top(px(44.0))
+                    .right(px(96.0))
+                    .w(px(214.0))
+                    .p(px(6.0))
+                    .rounded(px(10.0))
+                    .bg(theme.bg_surface)
+                    .border_1()
+                    .border_color(theme.border_strong)
+                    .shadow_lg()
+                    .flex()
+                    .flex_col()
+                    .gap(px(3.0))
+                    .on_mouse_down(MouseButton::Left, |_, _, cx| {
+                        cx.stop_propagation();
+                    })
+                    .child(
+                        div()
+                            .px(px(8.0))
+                            .py(px(4.0))
+                            .text_xs()
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(theme.text_muted)
+                            .child("CATPPUCCIN"),
+                    )
+                    .children(CatppuccinFlavor::ALL.into_iter().map(|flavor| {
+                        let is_active = flavor == active_flavor;
+                        let swatches = flavor.swatches();
+                        div()
+                            .id(SharedString::from(format!("theme-opt-{flavor:?}")))
+                            .flex()
+                            .items_center()
+                            .justify_between()
+                            .gap_2()
+                            .px(px(8.0))
+                            .py(px(6.0))
+                            .rounded(px(6.0))
+                            .bg(if is_active {
+                                theme.accent_soft
+                            } else {
+                                gpui::transparent_black()
+                            })
+                            .border_1()
+                            .border_color(if is_active {
+                                theme.accent
+                            } else {
+                                gpui::transparent_black()
+                            })
+                            .cursor_pointer()
+                            .hover(|s| {
+                                if is_active {
+                                    s
+                                } else {
+                                    s.bg(theme.bg_surface_hover)
+                                }
+                            })
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                this.select_theme(flavor, cx);
+                            }))
+                            .child(
+                                div()
+                                    .flex()
+                                    .items_center()
+                                    .gap_2()
+                                    .child(
+                                        // 4-dot mini swatch preview
+                                        div()
+                                            .flex()
+                                            .items_center()
+                                            .gap(px(3.0))
+                                            .children(swatches.into_iter().map(|color| {
+                                                div()
+                                                    .w(px(8.0))
+                                                    .h(px(8.0))
+                                                    .rounded(px(999.0))
+                                                    .bg(color)
+                                                    .border_1()
+                                                    .border_color(theme.border_subtle)
+                                            })),
+                                    )
+                                    .child(
+                                        div()
+                                            .flex()
+                                            .flex_col()
+                                            .child(
+                                                div()
+                                                    .text_xs()
+                                                    .font_weight(if is_active {
+                                                        FontWeight::SEMIBOLD
+                                                    } else {
+                                                        FontWeight::MEDIUM
+                                                    })
+                                                    .text_color(if is_active {
+                                                        theme.accent
+                                                    } else {
+                                                        theme.text_primary
+                                                    })
+                                                    .child(flavor.label()),
+                                            )
+                                            .child(
+                                                div()
+                                                    .text_size(px(10.0))
+                                                    .text_color(theme.text_muted)
+                                                    .child(flavor.subtitle()),
+                                            ),
+                                    ),
+                            )
+                            .when(is_active, |el| {
+                                el.child(
+                                    div()
+                                        .text_xs()
+                                        .font_weight(FontWeight::BOLD)
+                                        .text_color(theme.accent)
+                                        .child("✓"),
+                                )
+                            })
+                    })),
+            )
+    }
+
     fn render_footer(&self, theme: &Theme) -> impl IntoElement {
         div()
             .flex()
@@ -1078,6 +1249,7 @@ impl Render for PrioritySetterWorkspace {
         let show_filter = matches!(self.active_tab, ActiveTab::Rules | ActiveTab::Processes);
 
         div()
+            .relative()
             .key_context("PrioritySetterWorkspace")
             .on_action(cx.listener(Self::on_refresh))
             .on_action(cx.listener(Self::on_toggle_theme))
@@ -1140,5 +1312,8 @@ impl Render for PrioritySetterWorkspace {
                     }),
             )
             .child(self.render_footer(&theme))
+            .when(self.theme_menu_open, |el| {
+                el.child(self.render_theme_popover(&theme, cx))
+            })
     }
 }

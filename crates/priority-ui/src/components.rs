@@ -153,6 +153,34 @@ pub fn card(theme: &Theme) -> gpui::Div {
         .border_color(theme.border_subtle)
 }
 
+/// Renders a crisp 16×16 circular 6-color Catppuccin palette wheel icon.
+pub fn color_palette_wheel_icon(theme: &Theme) -> gpui::Div {
+    // 6 dots arranged on a 5.5px-radius circle centered in a 16×16 box (dot diameter = 4.5px)
+    const POSITIONS: [(f32, f32); 6] = [
+        (5.75, 0.25),  // 12 o'clock (Red)
+        (10.51, 3.00), //  2 o'clock (Peach)
+        (10.51, 8.50), //  4 o'clock (Yellow)
+        (5.75, 11.25), //  6 o'clock (Green)
+        (0.99, 8.50),  //  8 o'clock (Sky)
+        (0.99, 3.00),  // 10 o'clock (Mauve)
+    ];
+
+    let mut wheel = div().relative().w(px(16.0)).h(px(16.0));
+    for (idx, (left, top)) in POSITIONS.into_iter().enumerate() {
+        wheel = wheel.child(
+            div()
+                .absolute()
+                .left(px(left))
+                .top(px(top))
+                .w(px(4.5))
+                .h(px(4.5))
+                .rounded(px(999.0))
+                .bg(theme.wheel[idx]),
+        );
+    }
+    wheel
+}
+
 /// Renders a floating toast notification banner.
 pub fn toast_banner(
     toast: &ToastMessage,

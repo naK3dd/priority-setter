@@ -1,6 +1,6 @@
 # Priority Setter
 
-<img width="592" height="502" alt="image" src="https://github.com/user-attachments/assets/e611a182-11b9-4577-beb3-2739577620bc" />
+![Priority Setter](assets/screenshots/preview.png)
 
 
 A compact, GPU-accelerated Windows CPU Priority Manager built in Rust with **Zed's GPUI** (`gpui 0.2.2`) and native Win32 APIs.
@@ -15,8 +15,10 @@ priority-setter/
 ├── README.md
 ├── .gitignore
 ├── assets/
-│   └── icons/
-│       └── app.webp            # Source icon (auto-converted to 7-layer Win32 .ico at build)
+│   ├── icons/
+│   │   └── app.webp            # Source icon (auto-converted to 7-layer Win32 .ico at build)
+│   └── screenshots/
+│       └── preview.png         # Application preview screenshot
 ├── docs/                       # Production architecture, Win32 internals, GPUI patterns & ADRs
 │   ├── README.md
 │   ├── architecture.md
@@ -38,6 +40,7 @@ priority-setter/
 - **Automatic UAC Elevation**: Prompts for Administrator privileges via `ShellExecuteW("runas")` on launch when needed, with a graceful read-only fallback if UAC is declined.
 - **Native `.exe` File Picker & Live Process Discovery**: Choose executables via Windows' native file dialog (`Browse...` / `Ctrl+O`), paste paths/names, or apply priorities directly to live running processes (`CreateToolhelp32Snapshot`).
 - **Paired-Executable Guidance (`Read Me`)**: Built-in **Read Me** tab next to **Sync** (`Ctrl+3`) explaining launcher + game pairing (e.g., `cod.exe` + `Call of Duty Launcher.exe`).
+- **Catppuccin Themes**: Built-in color palette wheel picker in the titlebar supporting all 4 official Catppuccin flavors (**Latte**, **Frappé**, **Macchiato**, and **Mocha**).
 - **Native Windows Branding**: `build.rs` compiles `assets/icons/app.webp` into a multi-resolution (`16`–`256px`) PNG-encoded `.ico` embedded as Win32 resource ID `1` alongside `VERSIONINFO` metadata for Explorer, Taskbar, Alt-Tab, Task Manager, and UAC prompts.
 
 ## Documentation
@@ -56,7 +59,7 @@ See [docs/README.md](docs/README.md) for full engineering documentation:
 | `Ctrl+O` | Browse for an `.exe` file |
 | `Ctrl+K` | Focus executable input |
 | `Ctrl+R` / `F5` | Sync registry rules & running processes |
-| `Ctrl+T` | Toggle Dark / Light theme |
+| `Ctrl+T` | Cycle Catppuccin themes (Mocha, Macchiato, Frappé, Latte) |
 | `Ctrl+1` / `2` / `3` | Switch between Active Rules, Processes, and Read Me |
 | `Ctrl+Q` | Quit |
 
