@@ -1,5 +1,8 @@
 # Priority Setter
 
+<img width="592" height="502" alt="image" src="https://github.com/user-attachments/assets/e611a182-11b9-4577-beb3-2739577620bc" />
+
+
 A compact, GPU-accelerated Windows CPU Priority Manager built in Rust with **Zed's GPUI** (`gpui 0.2.2`) and native Win32 APIs.
 
 Priority Setter manages Windows Image File Execution Options (`HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\<exe>\PerfOptions\CpuPriorityClass`) with safe registry hygiene, live process discovery, native file browsing, and automatic UAC elevation.
