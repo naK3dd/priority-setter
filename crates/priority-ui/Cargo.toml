@@ -1,0 +1,12 @@
+[package]
+name = "priority-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+priority-core.workspace = true
+gpui.workspace = true
+
+[lints]
+workspace = true

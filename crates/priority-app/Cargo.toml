@@ -1,0 +1,27 @@
+[package]
+name = "priority-app"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "priority-setter"
+path = "src/main.rs"
+
+[dependencies]
+priority-core.workspace = true
+priority-win32.workspace = true
+priority-ui.workspace = true
+anyhow.workspace = true
+gpui.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "3.0"
+image = { version = "0.25", default-features = false, features = ["webp", "png"] }
+
+[lints]
+workspace = true

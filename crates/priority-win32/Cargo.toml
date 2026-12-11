@@ -1,0 +1,15 @@
+[package]
+name = "priority-win32"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+priority-core.workspace = true
+tracing.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows.workspace = true
+
+[lints]
+workspace = true
